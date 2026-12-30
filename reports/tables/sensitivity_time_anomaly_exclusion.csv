@@ -1,0 +1,5 @@
+any_timestamp_anomaly,is_late_delivery,reviewed_orders,low_review_pct,avg_review_score
+False,False,86573,9.19,4.294
+False,True,7625,54.14,2.563
+True,False,1329,9.63,4.33
+True,True,33,36.36,3.03

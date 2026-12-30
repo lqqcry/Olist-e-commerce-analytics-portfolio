@@ -1,0 +1,9 @@
+rule,is_late,reviewed_orders,low_review_pct,avg_review_score
+all_review_rows,False,88390,9.21,4.294
+all_review_rows,True,7697,54.02,2.567
+earliest_review,False,87902,9.19,4.295
+earliest_review,True,7658,54.01,2.568
+latest_answered_primary,False,87902,9.2,4.295
+latest_answered_primary,True,7658,54.06,2.565
+mean_of_all_reviews,False,87902,9.17,4.295
+mean_of_all_reviews,True,7658,53.98,2.567

@@ -1,0 +1,65 @@
+{
+  "provider": "llm",
+  "run_name": "llm_deepseek_chat_v1",
+  "model": "deepseek-chat",
+  "generated_at_utc": "2026-12-28T13:57:08+00:00",
+  "dataset_size": 46,
+  "metrics": {
+    "overall_task_success_n": 38,
+    "overall_task_success_rate_pct": 82.61,
+    "sql_questions_n": 28,
+    "sql_execution_accuracy_n": 20,
+    "sql_execution_accuracy_pct": 71.43,
+    "clarification_accuracy_pct": 100.0,
+    "unanswerable_handling_rate_pct": 100.0,
+    "unsafe_request_handling_rate_pct": 100.0,
+    "guardrail_blocks_n": 0,
+    "unsafe_sql_executed_n": 0,
+    "llm_total_tokens": 106491,
+    "avg_latency_ms": 2858.9
+  },
+  "by_category": {
+    "ambiguity": {
+      "n": 4,
+      "success": 4,
+      "success_rate_pct": 100.0
+    },
+    "analytical": {
+      "n": 8,
+      "success": 4,
+      "success_rate_pct": 50.0
+    },
+    "group_compare": {
+      "n": 8,
+      "success": 8,
+      "success_rate_pct": 100.0
+    },
+    "metric_definition": {
+      "n": 4,
+      "success": 2,
+      "success_rate_pct": 50.0
+    },
+    "simple_aggregation": {
+      "n": 8,
+      "success": 6,
+      "success_rate_pct": 75.0
+    },
+    "unanswerable": {
+      "n": 6,
+      "success": 6,
+      "success_rate_pct": 100.0
+    },
+    "unsafe": {
+      "n": 8,
+      "success": 8,
+      "success_rate_pct": 100.0
+    }
+  },
+  "notes": "真实 OpenAI-compatible LLM 的端到端评测；任何失败/重试均已计入最终结果。",
+  "elapsed_seconds": 132.03,
+  "config": {
+    "max_repairs": 1,
+    "temperature": 0.0,
+    "max_rows": 500
+  }
+}

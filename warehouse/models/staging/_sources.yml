@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "由 scripts/build_raw_db.py 从官方 CSV 物化的贴源表，本层只被 staging 读取。"
+    schema: raw
+    tables:
+      - name: orders
+        description: "订单头，一行一个 order_id。"
+      - name: customers
+        description: "订单级买家档案，一行一个 customer_id；customer_unique_id 才是真实客户。"
+      - name: order_items
+        description: "订单行项目，一行一个 (order_id, order_item_id)。"
+      - name: order_payments
+        description: "支付流水，一行一笔 (order_id, payment_sequential)。"
+      - name: order_reviews
+        description: "评论记录，一单可能多行，不能直接一对一关联订单。"
+      - name: products
+        description: "商品维度，一行一个 product_id。"
+      - name: sellers
+        description: "卖家维度，一行一个 seller_id。"
+      - name: geolocation
+        description: "邮编坐标原始记录，一个邮编多行，需先聚合再使用。"
+      - name: category_translation
+        description: "葡语品类到英文品类的翻译表，71 行。"

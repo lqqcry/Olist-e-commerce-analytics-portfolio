@@ -1,0 +1,5 @@
+definition,is_late,reviewed_orders,low_review_pct,avg_review_score
+late_by_calendar_date,False,89182,9.25,4.291
+late_by_calendar_date,True,6378,62.42,2.271
+late_by_timestamp_primary,False,87902,9.2,4.295
+late_by_timestamp_primary,True,7658,54.06,2.565

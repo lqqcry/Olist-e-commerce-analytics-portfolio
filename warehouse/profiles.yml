@@ -1,0 +1,13 @@
+# Local-only profile: DuckDB file database has no credentials.
+# Run dbt from the warehouse/ directory so the relative ../data path resolves.
+olist_flagship:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('OLIST_DB_PATH', '../data/olist.duckdb') }}"
+      schema: main
+      threads: 1
+      # Keeps the in-process DuckDB connection alive when dbt runs single-threaded
+      # (used in restricted environments where worker pipes are unavailable).
+      keep_open: true

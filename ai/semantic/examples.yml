@@ -1,0 +1,38 @@
+version: 1
+examples:
+  - question: "整个数据期已送达订单的商品 GMV 和订单数分别是多少？"
+    tags: ["gmv", "orders", "overall"]
+    sql: "SELECT ROUND(SUM(gmv_brl), 2) AS gmv_brl, COUNT(*) AS delivered_orders FROM semantic.orders"
+  - question: "2018 年每个月的已送达 GMV 是多少？按月份升序。"
+    tags: ["gmv", "monthly", "trend"]
+    sql: "SELECT strftime(purchase_date, '%Y-%m') AS month, ROUND(SUM(gmv_brl), 2) AS gmv_brl FROM semantic.orders WHERE purchase_date >= DATE '2018-01-01' AND purchase_date < DATE '2019-01-01' GROUP BY 1 ORDER BY 1"
+  - question: "按商品 GMV 排名前 5 的客户州是哪些？"
+    tags: ["state", "gmv", "top"]
+    sql: "SELECT customer_state, ROUND(SUM(gmv_brl), 2) AS gmv_brl FROM semantic.orders GROUP BY customer_state ORDER BY gmv_brl DESC LIMIT 5"
+  - question: "整体延迟交付率是多少？"
+    tags: ["late", "rate"]
+    sql: "SELECT ROUND(100.0 * SUM(CASE WHEN is_late_delivery THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN is_valid_delivery_timing THEN 1 ELSE 0 END), 0), 2) AS late_rate_pct FROM semantic.orders"
+  - question: "哪些州有评论订单的低评分率最高？只统计有评论订单至少 500 的州，取前 5；只返回州和低评分率两列。"
+    tags: ["review", "low_review", "state", "rate"]
+    sql: "SELECT customer_state, ROUND(100.0 * COUNT(*) FILTER (WHERE is_low_review) / NULLIF(COUNT(review_score), 0), 2) AS low_review_rate_pct FROM semantic.orders WHERE was_reviewed GROUP BY customer_state HAVING COUNT(review_score) >= 500 ORDER BY low_review_rate_pct DESC LIMIT 5"
+  - question: "按商品 GMV 排名前 5 的品类是哪些？"
+    tags: ["category", "gmv", "top"]
+    sql: "SELECT product_category, ROUND(SUM(item_price_brl), 2) AS gmv_brl FROM semantic.order_items GROUP BY product_category ORDER BY gmv_brl DESC LIMIT 5"
+  - question: "RFM 每个分层有多少客户、贡献多少 GMV？"
+    tags: ["rfm", "customer", "segment"]
+    sql: "SELECT segment_name, COUNT(*) AS customers, ROUND(SUM(gmv_brl), 2) AS gmv_brl FROM semantic.customers GROUP BY segment_name ORDER BY gmv_brl DESC"
+  - question: "复购客户有多少人？全部已送达买家有多少人？复购客户占全部买家的比例是多少？返回这三个数。"
+    tags: ["repeat", "customer", "rate"]
+    sql: "SELECT COUNT(*) FILTER (WHERE is_repeat_buyer) AS repeat_customers, COUNT(*) AS delivered_customers, ROUND(100.0 * COUNT(*) FILTER (WHERE is_repeat_buyer) / NULLIF(COUNT(*), 0), 2) AS repeat_rate_pct FROM semantic.customers"
+  - question: "延迟不同天数的订单，低评分率分别是多少？"
+    tags: ["late", "severity", "review", "low_review"]
+    sql: "SELECT CASE WHEN is_late_delivery = false THEN '准时或提前' WHEN delivery_days_vs_estimate <= 3 THEN '延迟1-3天' WHEN delivery_days_vs_estimate <= 7 THEN '延迟4-7天' WHEN delivery_days_vs_estimate <= 14 THEN '延迟8-14天' ELSE '延迟15天及以上' END AS delay_bucket, ROUND(100.0 * COUNT(*) FILTER (WHERE is_low_review) / NULLIF(COUNT(review_score), 0), 2) AS low_review_rate_pct FROM semantic.orders WHERE is_valid_delivery_timing GROUP BY 1 ORDER BY CASE WHEN delay_bucket = '准时或提前' THEN 0 WHEN delay_bucket = '延迟1-3天' THEN 1 WHEN delay_bucket = '延迟4-7天' THEN 2 WHEN delay_bucket = '延迟8-14天' THEN 3 ELSE 4 END"
+  - question: "延迟订单和准时订单的平均评分、低评分率对比如何？"
+    tags: ["late", "review", "compare"]
+    sql: "SELECT CASE WHEN is_late_delivery THEN '延迟' ELSE '准时或提前' END AS delivery_group, ROUND(AVG(review_score), 3) AS avg_review_score, ROUND(100.0 * COUNT(*) FILTER (WHERE is_low_review) / NULLIF(COUNT(review_score), 0), 2) AS low_review_rate_pct FROM semantic.orders WHERE is_valid_delivery_timing GROUP BY 1"
+  - question: "各客户州有多少已送达订单？"
+    tags: ["state", "orders"]
+    sql: "SELECT customer_state, COUNT(*) AS delivered_orders FROM semantic.orders GROUP BY customer_state ORDER BY delivered_orders DESC"
+  - question: "2018 年每个月 GMV 环比增长了多少？"
+    tags: ["gmv", "monthly", "window", "growth"]
+    sql: "WITH m AS (SELECT CAST(DATE_TRUNC('month', purchase_date) AS DATE) AS month, SUM(gmv_brl) AS gmv_brl FROM semantic.orders WHERE purchase_date >= DATE '2018-01-01' AND purchase_date < DATE '2019-01-01' GROUP BY 1) SELECT month, ROUND(gmv_brl, 2) AS gmv_brl, ROUND(100.0 * (gmv_brl - LAG(gmv_brl) OVER (ORDER BY month)) / NULLIF(LAG(gmv_brl) OVER (ORDER BY month), 0), 2) AS mom_growth_pct FROM m ORDER BY month"

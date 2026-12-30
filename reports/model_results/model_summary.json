@@ -1,0 +1,77 @@
+{
+  "primary_review_model": {
+    "design": "cross-sectional observational logistic regression (GLM Binomial, HC1 robust SE)",
+    "sample": "delivered orders purchased 2017-01-01..2018-08-29, valid timing, order-level review available",
+    "n": 95560,
+    "late_orders_n": 7658,
+    "low_review_n": 12228,
+    "crude_ontime_low_review_pct": 9.201155832631795,
+    "crude_late_low_review_pct": 54.061112562026636,
+    "crude_risk_difference_pp": 44.859956729394845,
+    "crude_odds_ratio": 11.612946896250397,
+    "adjusted_odds_ratio_late": 12.435871491875472,
+    "adjusted_or_ci_low": 11.767146090049991,
+    "adjusted_or_ci_high": 13.142600472446762,
+    "p_value_late": 0.0,
+    "standardized_low_review_risk_if_ontime_pct": 9.219503425583927,
+    "standardized_low_review_risk_if_late_pct": 52.81931703343731,
+    "standardized_risk_difference_pp": 43.59981360785338,
+    "n_parameters": 126,
+    "pseudo_r2_mcfadden": 0.15875083924219235,
+    "formula": "low_review ~ late + log_gmv + log_freight + item_count + seller_count + estimated_days + max_installments + C(customer_state) + C(primary_category) + C(month_str)",
+    "controls": [
+      "log(gmv)",
+      "log1p(freight)",
+      "item_count",
+      "seller_count",
+      "estimated_delivery_days",
+      "max_payment_installments",
+      "customer_state (fixed effects)",
+      "primary_category (highest-value item category)",
+      "purchase_month (fixed effects)"
+    ],
+    "fit_seconds": 21.21,
+    "causal_warning": "Observational association only. Residual confounding by seller/carrier/product quality, promotions, customer expectations and unmeasured factors is possible."
+  },
+  "repeat_models": [
+    {
+      "model": "base_adjusted",
+      "n": 55518,
+      "repeat_events": 1557,
+      "n_parameters": 47,
+      "late_coef": -0.05116281664733004,
+      "late_std_err": 0.10483850496702576,
+      "adjusted_or": 0.9501239619401706,
+      "ci_low": 0.7736447341465523,
+      "ci_high": 1.1668605798095957,
+      "p_value": 0.6255388539101824,
+      "pseudo_r2_mcfadden": 0.008815250014459708,
+      "formula": "repeat_180d ~ late + log_gmv + log_freight + item_count + seller_count + estimated_days + C(customer_state) + C(month_str)"
+    },
+    {
+      "model": "plus_primary_category",
+      "n": 55518,
+      "repeat_events": 1557,
+      "n_parameters": 119,
+      "late_coef": -0.07633057790277305,
+      "late_std_err": 0.10529807642239325,
+      "adjusted_or": 0.9265098722380303,
+      "ci_low": 0.7537375749924913,
+      "ci_high": 1.1388851661841095,
+      "p_value": 0.4685133674545696,
+      "pseudo_r2_mcfadden": 0.02193577800075186,
+      "formula": "repeat_180d ~ late + log_gmv + log_freight + item_count + seller_count + estimated_days + C(customer_state) + C(primary_category) + C(month_str)"
+    }
+  ],
+  "late_definition_counts": {
+    "valid_delivered_orders_2017_plus": 96203.0,
+    "late_by_timestamp": 7822.0,
+    "late_by_calendar_date": 6531.0,
+    "same_calendar_day_time_only_late": 1291.0
+  },
+  "sensitivity_files": [
+    "tables/sensitivity_late_definition.csv",
+    "tables/sensitivity_time_anomaly_exclusion.csv",
+    "tables/sensitivity_review_deduplication.csv"
+  ]
+}

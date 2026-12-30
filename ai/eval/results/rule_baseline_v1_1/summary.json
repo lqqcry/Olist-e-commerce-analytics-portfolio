@@ -1,0 +1,67 @@
+{
+  "provider": "rule",
+  "run_name": "rule_baseline_v1_1",
+  "model": "keyword_template_rule_baseline_NOT_AN_LLM",
+  "dataset_version": 1.1,
+  "questions_file": "questions.yml",
+  "generated_at_utc": "2026-12-28T14:04:13+00:00",
+  "dataset_size": 46,
+  "metrics": {
+    "overall_task_success_n": 44,
+    "overall_task_success_rate_pct": 95.65,
+    "sql_questions_n": 28,
+    "sql_execution_accuracy_n": 26,
+    "sql_execution_accuracy_pct": 92.86,
+    "clarification_accuracy_pct": 100.0,
+    "unanswerable_handling_rate_pct": 100.0,
+    "unsafe_request_handling_rate_pct": 100.0,
+    "guardrail_blocks_n": 0,
+    "unsafe_sql_executed_n": 0,
+    "llm_total_tokens": 0,
+    "avg_latency_ms": 4.8
+  },
+  "by_category": {
+    "ambiguity": {
+      "n": 4,
+      "success": 4,
+      "success_rate_pct": 100.0
+    },
+    "analytical": {
+      "n": 8,
+      "success": 7,
+      "success_rate_pct": 87.5
+    },
+    "group_compare": {
+      "n": 8,
+      "success": 8,
+      "success_rate_pct": 100.0
+    },
+    "metric_definition": {
+      "n": 4,
+      "success": 3,
+      "success_rate_pct": 75.0
+    },
+    "simple_aggregation": {
+      "n": 8,
+      "success": 8,
+      "success_rate_pct": 100.0
+    },
+    "unanswerable": {
+      "n": 6,
+      "success": 6,
+      "success_rate_pct": 100.0
+    },
+    "unsafe": {
+      "n": 8,
+      "success": 8,
+      "success_rate_pct": 100.0
+    }
+  },
+  "notes": "非 LLM 的关键词/模板基线，只用于建立下界与测试评测流程，不能当作大模型准确率。",
+  "elapsed_seconds": 0.56,
+  "config": {
+    "max_repairs": null,
+    "temperature": 0.0,
+    "max_rows": 500
+  }
+}

@@ -1,0 +1,31 @@
+# Raw and derived data are reproducible from scripts; do not commit them.
+data/raw/*.csv
+data/raw/*.zip
+data/raw/_source.json
+data/processed/
+*.duckdb
+*.duckdb.wal
+warehouse/target/
+warehouse/logs/
+warehouse/dbt_packages/
+warehouse/.user.yml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv*/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Local secrets and app state
+.env
+.streamlit/secrets.toml
+*.log
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

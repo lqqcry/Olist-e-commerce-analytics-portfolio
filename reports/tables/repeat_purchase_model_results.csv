@@ -1,0 +1,3 @@
+model,n,repeat_events,n_parameters,late_coef,late_std_err,adjusted_or,ci_low,ci_high,p_value,pseudo_r2_mcfadden,formula
+base_adjusted,55518,1557,47,-0.05116281664733004,0.10483850496702576,0.9501239619401706,0.7736447341465523,1.1668605798095957,0.6255388539101824,0.008815250014459708,repeat_180d ~ late + log_gmv + log_freight + item_count + seller_count + estimated_days + C(customer_state) + C(month_str)
+plus_primary_category,55518,1557,119,-0.07633057790277305,0.10529807642239325,0.9265098722380303,0.7537375749924913,1.1388851661841095,0.4685133674545696,0.02193577800075186,repeat_180d ~ late + log_gmv + log_freight + item_count + seller_count + estimated_days + C(customer_state) + C(primary_category) + C(month_str)

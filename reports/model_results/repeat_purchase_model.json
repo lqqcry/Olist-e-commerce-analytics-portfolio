@@ -1,0 +1,42 @@
+{
+  "base_adjusted": {
+    "model": "base_adjusted",
+    "n": 55518,
+    "repeat_events": 1557,
+    "n_parameters": 47,
+    "late_coef": -0.05116281664733004,
+    "late_std_err": 0.10483850496702576,
+    "adjusted_or": 0.9501239619401706,
+    "ci_low": 0.7736447341465523,
+    "ci_high": 1.1668605798095957,
+    "p_value": 0.6255388539101824,
+    "pseudo_r2_mcfadden": 0.008815250014459708,
+    "formula": "repeat_180d ~ late + log_gmv + log_freight + item_count + seller_count + estimated_days + C(customer_state) + C(month_str)"
+  },
+  "plus_primary_category": {
+    "model": "plus_primary_category",
+    "n": 55518,
+    "repeat_events": 1557,
+    "n_parameters": 119,
+    "late_coef": -0.07633057790277305,
+    "late_std_err": 0.10529807642239325,
+    "adjusted_or": 0.9265098722380303,
+    "ci_low": 0.7537375749924913,
+    "ci_high": 1.1388851661841095,
+    "p_value": 0.4685133674545696,
+    "pseudo_r2_mcfadden": 0.02193577800075186,
+    "formula": "repeat_180d ~ late + log_gmv + log_freight + item_count + seller_count + estimated_days + C(customer_state) + C(primary_category) + C(month_str)"
+  },
+  "design": "exploratory observational logistic regression; first delivered order, 180-day follow-up",
+  "sample": "first delivered order purchased 2017-01-01..2018-03-01 with valid delivery timing; follow-up available through max delivered purchase date 2018-08-29",
+  "n": 55518,
+  "late_n": 4335,
+  "ontime_n": 51183,
+  "late_n_repeat": 108,
+  "ontime_n_repeat": 1449,
+  "late_repeat_pct": 2.491349480968858,
+  "ontime_repeat_pct": 2.831018111482328,
+  "crude_risk_difference_pp": -0.33966863051346985,
+  "crude_odds_ratio": 0.8769533919038657,
+  "causal_warning": "Exploratory observational association. Low event rate (2.8%) limits power; residual confounding and right-censoring considerations apply. A null association does not prove that delays do not affect repeat purchase."
+}

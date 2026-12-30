@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: int_order_items_aggregated
+    description: "订单级明细汇总：商品金额 GMV、运费、件数、商品数与卖家数。"
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: merchandise_value_brl
+        data_tests: [not_null]
+      - name: freight_value_brl
+        data_tests: [not_null]
+
+  - name: int_order_payments_aggregated
+    description: "订单级支付汇总，仅用于对账/支付分析，不替代明细 GMV。"
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: total_paid_brl
+        data_tests: [not_null]
+
+  - name: int_order_reviews_scored
+    description: "订单级评论：取最新回复的一条作为主评分，并保留条数、均分、冲突标记。"
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: latest_review_score
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: review_count
+        data_tests: [not_null]
+
+  - name: int_orders_delivery_metrics
+    description: "订单级时效派生指标与时间戳异常标记，不过滤任何订单。"
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: is_valid_delivery_timing
+        data_tests: [not_null]

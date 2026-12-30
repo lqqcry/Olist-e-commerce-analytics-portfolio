@@ -1,0 +1,6 @@
+bucket,sort_order,delivered_orders,reviewed_orders,avg_review_score,low_review_rate_pct,avg_days_vs_estimate
+0_on_time_or_early,0,88644,88163,4.294,9.22,-13.0
+1_late_1_3d,1,2662,2636,3.766,19.12,1.4
+2_late_4_7d,2,1819,1773,2.316,61.31,5.1
+3_late_8_14d,3,1790,1748,1.743,78.15,10.0
+4_late_15d_plus,4,1555,1504,1.709,78.79,28.2

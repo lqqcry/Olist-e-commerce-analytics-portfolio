@@ -1,0 +1,16 @@
+# 已在本工作区验证的核心分析依赖（Python 3.12）
+duckdb==2.0.1
+pandas==3.1.2
+numpy==2.5.5
+matplotlib==3.10.9
+scipy==1.18.1
+scikit-learn==1.9.1
+statsmodels==0.15.0
+dbt-duckdb==1.12.0
+streamlit==1.69.0
+plotly==7.3.0
+sqlglot==30.41.0
+PyYAML==6.0.5
+
+# 后续阶段按需安装并锁定版本：
+# jupyterlab

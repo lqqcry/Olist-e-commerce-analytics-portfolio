@@ -1,0 +1,111 @@
+{
+  "overall_delivered": {
+    "delivered_orders": 96478.0,
+    "units": 110197.0,
+    "gmv_brl": 13221498.11,
+    "freight_brl": 2198275.64,
+    "aov_brl": 137.04,
+    "late_orders": 7826.0,
+    "timing_orders": 96470.0,
+    "late_rate_pct": 8.11,
+    "reviewed_orders": 95832.0,
+    "avg_review_score": 4.156,
+    "low_review_rate_pct": 12.81
+  },
+  "late_buckets": [
+    {
+      "is_late_delivery": false,
+      "delivered_orders": 88644,
+      "reviewed_orders": 88163,
+      "avg_review_score": 4.294,
+      "low_review_rate_pct": 9.22,
+      "one_star_rate_pct": 6.59,
+      "five_star_rate_pct": 62.44,
+      "gmv_brl": 12061328.42
+    },
+    {
+      "is_late_delivery": true,
+      "delivered_orders": 7826,
+      "reviewed_orders": 7661,
+      "avg_review_score": 2.565,
+      "low_review_rate_pct": 54.07,
+      "one_star_rate_pct": 46.21,
+      "five_star_rate_pct": 22.23,
+      "gmv_brl": 1158920.51
+    }
+  ],
+  "repeat_customers": {
+    "delivered_customers": 93358.0,
+    "repeat_customers": 2801.0,
+    "repeat_customer_rate_pct": 3.0,
+    "repeat_customer_gmv_share_pct": 5.51,
+    "avg_repeat_customer_gmv": 260.05,
+    "avg_onetime_customer_gmv": 137.96
+  },
+  "monetary_concentration": {
+    "top20_customers": 18502.0,
+    "top20_gmv_share_pct": 56.39
+  },
+  "top5_categories": [
+    {
+      "category_display": "health_beauty",
+      "orders_n": 8647,
+      "units_n": 9465,
+      "products_n": 2397,
+      "sellers_n": 479,
+      "gmv_brl": 1233131.72,
+      "freight_brl": 178957.81,
+      "avg_item_price_brl": 130.28,
+      "gmv_share_pct": 9.33
+    },
+    {
+      "category_display": "watches_gifts",
+      "orders_n": 5495,
+      "units_n": 5859,
+      "products_n": 1300,
+      "sellers_n": 95,
+      "gmv_brl": 1166176.98,
+      "freight_brl": 98156.14,
+      "avg_item_price_brl": 199.04,
+      "gmv_share_pct": 8.82
+    },
+    {
+      "category_display": "bed_bath_table",
+      "orders_n": 9272,
+      "units_n": 10953,
+      "products_n": 2991,
+      "sellers_n": 189,
+      "gmv_brl": 1023434.76,
+      "freight_brl": 201774.5,
+      "avg_item_price_brl": 93.44,
+      "gmv_share_pct": 7.74
+    },
+    {
+      "category_display": "sports_leisure",
+      "orders_n": 7530,
+      "units_n": 8431,
+      "products_n": 2822,
+      "sellers_n": 466,
+      "gmv_brl": 954852.55,
+      "freight_brl": 163404.36,
+      "avg_item_price_brl": 113.25,
+      "gmv_share_pct": 7.22
+    },
+    {
+      "category_display": "computers_accessories",
+      "orders_n": 6530,
+      "units_n": 7644,
+      "products_n": 1600,
+      "sellers_n": 279,
+      "gmv_brl": 888724.61,
+      "freight_brl": 143999.16,
+      "avg_item_price_brl": 116.26,
+      "gmv_share_pct": 6.72
+    }
+  ],
+  "late_gmv": {
+    "late_orders": 7826.0,
+    "late_gmv_brl": 1158920.51,
+    "pct_of_delivered_gmv": 8.77
+  }
+}

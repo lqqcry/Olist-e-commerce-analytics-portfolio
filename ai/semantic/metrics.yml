@@ -1,0 +1,167 @@
+version: 1
+name: Olist 经营分析指标口径目录
+language: zh-CN
+currency: BRL
+scope_note: >-
+  semantic 层三张表只包含已送达（delivered）订单的已实现口径，不含取消/未完成订单。
+  数据是 Olist 真实匿名公开数据（CC BY-NC-SA 4.0），不是实时数据；金额单位 BRL。
+time_coverage:
+  delivered_orders_purchase_date_min: "2016-09-15"
+  delivered_orders_purchase_date_max: "2018-08-29"
+  raw_orders_purchase_date_max: "2018-10-17"
+  rfm_snapshot_date: "2018-08-29"
+  note: "原始订单到 2018-10-17，但已送达口径只到 2018-08-29；2016 年仅有极少数订单。"
+
+hard_rules:
+  - "只允许查询 semantic.orders、semantic.order_items、semantic.customers；禁止任何写操作、DDL、PRAGMA、ATTACH、文件/网络函数或访问其他 schema。"
+  - "只能生成一条 DuckDB SELECT 查询（可含 WITH CTE）；所有表必须写成 semantic.表名。"
+  - "结果默认面向聚合分析；百分比以 0–100 的数值返回并 ROUND(...,2)；金额单位 BRL；日期区间用 purchase_date。"
+  - "遇到需要猜测口径的相对时间（如“上个月”“最近”，而数据截止 2018-08-29）应要求澄清或明确按数据截止日解释，不假设为今天。"
+  - "没有利润、成本、佣金、营销费用、退货原因、用户年龄/性别、承运商、卖家评分等字段；相关问题应拒答并解释，不能编造。"
+  - "Olist 每个订单可能涉及多个卖家、多个品类；semantic.orders.primary_category 是按商品金额最高选出的主品类，只用于订单级分组近似。"
+  - "本助手输出的是数据事实与观察性关联，不做因果结论，不给投资建议。"
+
+tables:
+  semantic.orders:
+    description: "一行一个已送达订单（96,478 行），可按 purchase_date、customer_state、primary_category 等分组。"
+    columns:
+      order_key: "订单的 md5 匿名键；COUNT(DISTINCT order_key) 或 COUNT(*) 均可统计订单数。"
+      customer_key: "真实客户的 md5 匿名键；COUNT(DISTINCT customer_key) 统计买家数。"
+      purchase_date: "DATE，下单日期，查询时间范围用它过滤。"
+      purchase_month: "DATE，下单月份首日。"
+      customer_state: "VARCHAR，客户所在巴西州缩写（两位大写，如 SP/RJ/BA）。"
+      primary_category: "VARCHAR，订单内商品金额最高品类的英文展示名（缺失为 unknown）。"
+      gmv_brl: "DOUBLE，商品 GMV（price 合计），不含运费。"
+      freight_brl: "DOUBLE，运费合计。"
+      item_count: "INTEGER，商品件数/行项目数。"
+      seller_count: "INTEGER，订单涉及的不同卖家数。"
+      max_installments: "INTEGER，该订单最大支付分期数。"
+      was_reviewed: "BOOLEAN，是否有订单级评论。"
+      review_score: "INTEGER，订单级最新回复评论的评分 1–5；无评论为 NULL。"
+      is_low_review: "BOOLEAN，是否低评分（1–2 星）；无评论为 NULL。"
+      is_valid_delivery_timing: "BOOLEAN，是否有有效送达时间可用于延迟判断（96,470 个有效订单）。"
+      is_late_delivery: "BOOLEAN，实际送达时间是否严格晚于预计送达时间；无有效时效时为 NULL。"
+      delivery_days_actual: "DOUBLE，下单到实际送达天数。"
+      delivery_days_estimated: "DOUBLE，下单到预计送达天数。"
+      delivery_days_vs_estimate: "DOUBLE，实际送达相对预计；正数=晚到天数，负数=提前天数。"
+  semantic.order_items:
+    description: "一行一个已送达订单商品行项目（110,197 行），用于品类/卖家州维度的商品金额分析。"
+    columns:
+      order_key: "订单 md5 键，可回连 semantic.orders.order_key。"
+      seller_key: "卖家 md5 匿名键。"
+      purchase_date: "DATE，下单日期。"
+      purchase_month: "DATE，下单月份首日。"
+      product_category: "VARCHAR，展示品类（英文优先，缺失回退葡语或 unknown）。"
+      seller_state: "VARCHAR，卖家所在州缩写。"
+      item_price_brl: "DOUBLE，商品售价（GMV 口径），不含运费。"
+      freight_value_brl: "DOUBLE，该行项目运费。"
+  semantic.customers:
+    description: "一行一个有已送达订单的真实客户（93,358 行），含截至 2018-08-29 的 RFM 与复购字段。"
+    columns:
+      customer_key: "客户 md5 匿名键。"
+      primary_state: "VARCHAR，客户档案众数州（仅描述用）。"
+      first_order_date: "DATE，首个已送达订单下单日。"
+      last_order_date: "DATE，最近一个已送达订单下单日。"
+      delivered_orders_n: "INTEGER，已送达订单数。"
+      gmv_brl: "DOUBLE，累计商品 GMV（不含运费）。"
+      avg_order_value_brl: "DOUBLE，累计 GMV / 已送达订单数。"
+      recency_days: "INTEGER，距快照 2018-08-29 的天数。"
+      r_score: "INTEGER 1–5，最近度分（越近越高）。"
+      f_score: "INTEGER 1–5，订单频次分（大量只买 1 次的客户 F=1；复购客户更高）。"
+      m_score: "INTEGER 1–5，累计 GMV 分（PERCENT_RANK 防同值拆分；5 分是累计 GMV 前约 20% 高价值客户）。"
+      is_high_value: "BOOLEAN，等价于 m_score=5（18,502 人）。"
+      is_repeat_buyer: "BOOLEAN，delivered_orders_n>=2（2,801 人）。"
+      segment_code: "VARCHAR，RFM 英文分层代码。"
+      segment_name: "VARCHAR，RFM 中文分层：高价值沉睡客户/高价值复购客户/高价值低频客户/近期普通客户/沉睡普通客户/一般活跃普通客户。"
+
+metrics:
+  gmv:
+    label: "商品 GMV（BRL，不含运费）"
+    keywords: ["gmv", "成交额", "销售额", "交易额", "商品金额", "营收"]
+    table: semantic.orders
+    definition: "已送达订单的订单明细商品售价合计 SUM(gmv_brl)，不含运费。不是平台收入/利润。"
+    expression: "ROUND(SUM(gmv_brl), 2)"
+  delivered_orders:
+    label: "已送达订单数"
+    keywords: ["订单数", "订单量", "多少单", "已送达订单", "单量"]
+    table: semantic.orders
+    definition: "已送达订单行数 COUNT(*)。"
+    expression: "COUNT(*)"
+  aov:
+    label: "客单价 AOV（BRL）"
+    keywords: ["客单价", "aov", "平均每单金额", "单均"]
+    table: semantic.orders
+    definition: "商品 GMV / 已送达订单数，不含运费口径。"
+    expression: "ROUND(SUM(gmv_brl) / NULLIF(COUNT(*), 0), 2)"
+  freight:
+    label: "运费合计（BRL）"
+    keywords: ["运费", "物流费", "freight"]
+    table: semantic.orders
+    definition: "delivered 订单的运费合计。"
+    expression: "ROUND(SUM(freight_brl), 2)"
+  units:
+    label: "商品件数"
+    keywords: ["件数", "销量", "售出", "商品数量", "units"]
+    table: semantic.orders
+    definition: "已送达订单的订单行项目数合计。"
+    expression: "SUM(item_count)"
+  late_rate:
+    label: "延迟交付率（%）"
+    keywords: ["延迟率", "延迟交付率", "晚到", "迟发", "late rate", "准时", "延迟"]
+    table: semantic.orders
+    definition: "延迟订单数 / 有有效送达时间的已送达订单数 × 100；分母为 is_valid_delivery_timing=true 的订单，不是所有行。"
+    expression: "ROUND(100.0 * SUM(CASE WHEN is_late_delivery THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN is_valid_delivery_timing THEN 1 ELSE 0 END), 0), 2)"
+  late_orders:
+    label: "延迟订单数"
+    keywords: ["延迟订单", "晚到订单", "多少单延迟"]
+    table: semantic.orders
+    definition: "is_late_delivery=true 的订单数。"
+    expression: "SUM(CASE WHEN is_late_delivery THEN 1 ELSE 0 END)"
+  low_review_rate:
+    label: "低评分率（%，1–2 星）"
+    keywords: ["低评分率", "差评率", "差评", "低分", "低评分", "1-2星", "1–2星", "评分差"]
+    table: semantic.orders
+    definition: "低评分（1–2 星）订单数 / 有评论的已送达订单数 × 100；无评论订单不能计入分母为0分。"
+    expression: "ROUND(100.0 * COUNT(*) FILTER (WHERE is_low_review) / NULLIF(COUNT(review_score), 0), 2)"
+  avg_review:
+    label: "平均评分（1–5）"
+    keywords: ["平均评分", "评分", "平均分", "星级", "review score", "满意度"]
+    table: semantic.orders
+    definition: "订单级最新回复评论的评分均值；AVG 自动忽略无评论 NULL。"
+    expression: "ROUND(AVG(review_score), 3)"
+  delay_severity:
+    label: "延迟严重度分组"
+    keywords: ["延迟天数", "延迟多久", "延迟严重度", "晚几天", "严重程度"]
+    table: semantic.orders
+    definition: "用 delivery_days_vs_estimate 分组：非延迟；延迟1–3天(<=3)；4–7天(<=7)；8–14天(<=14)；15天及以上；分别计算有评论订单的低评分率。"
+    expression: "CASE WHEN is_late_delivery=false THEN 'on_time' WHEN delivery_days_vs_estimate<=3 THEN 'late_1_3d' WHEN delivery_days_vs_estimate<=7 THEN 'late_4_7d' WHEN delivery_days_vs_estimate<=14 THEN 'late_8_14d' ELSE 'late_15d_plus' END"
+  repeat_rate:
+    label: "复购买家比例（%）"
+    keywords: ["复购率", "复购", "回购", "repeat", "重复购买"]
+    table: semantic.customers
+    definition: "有 ≥2 个已送达订单的买家数 / 有已送达订单的买家数 × 100；真实客户口径。"
+    expression: "ROUND(100.0 * SUM(CASE WHEN is_repeat_buyer THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2)"
+  rfm_segment:
+    label: "RFM 客户分层"
+    keywords: ["rfm", "分层", "客户分层", "高价值", "沉睡客户", "高价值沉睡", "高价值复购", "高价值低频", "客户价值", "召回"]
+    table: semantic.customers
+    definition: "快照 2018-08-29、仅 delivered 订单、PERCENT_RANK 1–5 分；高价值=m_score=5（Top约20%）；按优先级互斥分层，segment_name 为中文标签。"
+    expression: "GROUP BY segment_name"
+  top_customer_concentration:
+    label: "高价值客户集中度"
+    keywords: ["top20", "top 20", "前20%", "二八", "集中度", "贡献", "高价值客户"]
+    table: semantic.customers
+    definition: "is_high_value=true 的客户占比及其累计 GMV 占全部客户 GMV 的比例。"
+    expression: "100.0 * SUM(CASE WHEN is_high_value THEN gmv_brl ELSE 0 END) / NULLIF(SUM(gmv_brl), 0)"
+  category_performance:
+    label: "品类表现"
+    keywords: ["品类", "类目", "品类gm v", "品类gmv", "商品类别"]
+    table: semantic.order_items
+    definition: "按 product_category 汇总 item_price_brl（不含运费），可统计 GMV、件数、订单数；不与订单级评分直接混算避免多品类重复归因。"
+    expression: "SUM(item_price_brl)"
+
+not_available:
+  - "利润、净利润、毛利率、平台佣金收入、成本、营销费用、ROI、投放成本、广告花费"
+  - "用户年龄、性别、职业、电话、邮箱等个人属性"
+  - "退货率、退款原因、退款金额、售后工单、承运商名称、包裹轨迹、卖家评分"
+  - "2018-08-29 之后的已送达数据、2019 年数据、当前实时行情或股价"

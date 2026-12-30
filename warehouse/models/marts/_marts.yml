@@ -1,0 +1,106 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "真实客户维度：一行一个 customer_unique_id。"
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+      - name: primary_state
+        data_tests: [not_null]
+
+  - name: dim_products
+    description: "商品维度：一行一个 product_id，品类具有英文→葡语→unknown 回退。"
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: category_display
+        data_tests: [not_null]
+
+  - name: dim_sellers
+    description: "卖家维度：一行一个 seller_id。"
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: dim_dates
+    description: "覆盖所有下单日期的日历维度。"
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: fct_orders
+    description: "订单事实宽表：一行一个 order_id，金额单位 BRL，保留全部订单状态。"
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['delivered', 'shipped', 'canceled', 'unavailable', 'invoiced', 'processing', 'created', 'approved']
+      - name: gmv_brl
+        data_tests: [not_null]
+      - name: freight_brl
+        data_tests: [not_null]
+      - name: latest_review_score
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_key
+
+  - name: fct_order_items
+    description: "订单行项目事实：一行一个订单行项目，GMV/品类/卖家分析的行级底座。"
+    columns:
+      - name: order_item_key
+        data_tests: [unique, not_null]
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
+      - name: item_price_brl
+        data_tests: [not_null]
+
+  - name: mart_daily_operations
+    description: "每日经营汇总（仅 delivered 订单，按下单日期）：订单、买家、GMV、运费、客单价、延迟率、评分。"
+    columns:
+      - name: purchase_date
+        data_tests: [unique, not_null]
+      - name: delivered_orders_n
+        data_tests: [not_null]
+      - name: gmv_brl
+        data_tests: [not_null]
+
+  - name: mart_category_performance
+    description: "品类经营汇总（仅 delivered 明细）：订单数、件数、商品数、卖家数、GMV、运费、GMV 份额。"
+    columns:
+      - name: category_display
+        data_tests: [unique, not_null]
+      - name: gmv_brl
+        data_tests: [not_null]
+
+  - name: mart_seller_performance
+    description: "卖家经营汇总（仅 delivered 明细）：订单数、件数、商品数、GMV、运费、GMV 份额；不归因订单级评分/延迟。"
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+      - name: gmv_brl
+        data_tests: [not_null]
